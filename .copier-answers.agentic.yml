@@ -9,11 +9,12 @@ agentic_max_file_tokens: 10000
 agentic_merge_approval_gate: true
 agentic_merge_approvers: pando-genet
 agentic_precommit: prek
-agentic_project_description: One search request and answer for every searchable service,
-    so a front end merges providers without translating
+agentic_project_description: The contracts that services answer over HTTP (search,
+    actions and a part they share), so a front end works with every provider without
+    translating
 agentic_project_kind: docs
-agentic_project_name: search-contract
-agentic_project_slug: search-contract
-agentic_repo_owner: pando-ramet
+agentic_project_name: contracts
+agentic_project_slug: contracts
+agentic_repo_owner: pandoscope
 agentic_subtemplate: template
 agentic_tracker_cli: ghx
