@@ -4,6 +4,8 @@ One request and one answer that every searchable service implements, so a front 
 services at once and merge their results without translating, and without copying their data into one
 index.
 
+The [common part](COMMON.md) defines tokens, items, service names, the home of an item, errors and logs.
+
 ## Roles
 
 - A **provider** holds its own data and index, applies its own redaction, and answers search requests.
@@ -43,6 +45,7 @@ fusion (RRF, k = 60).
 | `modes` | no | `["words", "meaning"]` (default both) or one of them |
 | `time` | no | `{"from": ISO 8601, "to": ISO 8601}` |
 | `kinds` | no | kinds to include, from `GET <base>/search/v1/kinds` |
+| `filters` | no | `{name: [values]}`, a provider's own filters, from `GET <base>/search/v1/filters` |
 | `limit` | no | results per mode, default 50 |
 
 Because the front end sends the vector, every provider ranks by the identical vector, and no provider
@@ -74,6 +77,7 @@ A result:
 | `time` | ISO 8601, the item's own time |
 | `url` | absolute link to the item in the provider's own interface |
 | `ref` | optional: an identifier the owner uses for the item elsewhere |
+| `home` | optional: the service an action on the item goes to, when that is not this provider ([common part](COMMON.md#the-home-of-an-item)) |
 | `score` | meaning: the cosine similarity; words: the provider's own score, for its order only |
 
 `words` is in the provider's order, `meaning` by cosine, highest first. `partial: true` when the provider
@@ -81,11 +85,32 @@ cut its own work short.
 
 `GET <base>/search/v1/kinds` returns `{"contract": 1, "kinds": [{"name", "label"}]}`.
 
+## A provider's own filters
+
+Beyond `time` and `kinds`, a provider may offer filters that only its data has, such as a sender or a tag.
+
+`GET <base>/search/v1/filters` returns
+`{"contract": 1, "filters": [{"name", "label", "values": [{"value", "label", "count"}]}]}`: each filter with the
+values that occur in the provider's index. `count` is optional. A provider without filters answers 404 or an
+empty list.
+
+In a request, `filters` is an object of at most 20 names, each with a list of at most 100 values, every name and
+value a string of at most 200 characters:
+
+- Several values of one filter are alternatives; several filters narrow each other.
+- A name with an empty list filters nothing.
+- A provider ignores a name it does not know, so a front end may send one request to every provider. A front
+  end that wants a filter to bind only its own provider sends it to that provider alone.
+- A value the provider does not know matches nothing.
+- A value is opaque: a provider may use an identifier as the value and a name as its label, so a renamed value
+  stays chosen.
+- A malformed `filters` is refused with 400; the error never quotes a value.
+
 ## Rules for providers
 
 - Answer within 1 s. A front end waits about 2 s, then shows what it has and names the providers missing.
 - Results leave the provider already redacted; raw data never does.
-- Every caller has a token of its own, read-only and for these endpoints only.
+- Every caller has a token of its own, read-only and for these endpoints only ([common part](COMMON.md#callers-and-tokens)).
 - Everything runs locally or self-hosted: neither queries nor results go to a third-party service.
 - Logs carry counts and timings, never a query or a result. A query history, if any, belongs to the
   front end.
@@ -100,6 +125,6 @@ cut its own work short.
 
 ## Open
 
-- Shared filter names beyond `time` and `kinds`.
+- Filter names that several providers share, beyond `time` and `kinds`.
 - Paging past `limit`.
 - Whether a provider without its own vectors may embed documents at query time.
