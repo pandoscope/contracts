@@ -1,6 +1,6 @@
-# search-contract — Agent Guidelines
+# contracts — Agent Guidelines
 
-Repo: <https://github.com/pando-ramet/search-contract>
+Repo: <https://github.com/pandoscope/contracts>
 
 ## Project Specifics
 
