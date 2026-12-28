@@ -29,7 +29,7 @@ A change to 2 or 3 is a new contract version.
 With one model, a cosine similarity is absolute: it does not depend on what else an index holds, so
 meaning results from several providers are merged by score. A BM25 score depends on each index's own
 statistics (document frequencies, document lengths), so identical text scores differently in two
-indexes even with the same engine. Sharing those statistics per query (as distributed engines do) costs
+indexes even with the same engine. Sharing those statistics per query (as distributed engines do) costs <!-- d10e: ignore[wrong-alias] large-language-model -->
 a round trip and code on both sides; instead, word results are merged by rank with reciprocal rank
 fusion (RRF, k = 60).
 

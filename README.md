@@ -1,6 +1,7 @@
 # contracts
 
-Contracts that services answer over HTTP, so a front end can combine them without translating and without
+[Contracts](docs/glossary/contracts.md) that services answer over HTTP,
+so a front end can combine them without translating and without
 holding their data or their credentials.
 
 - [SEARCH.md](SEARCH.md): the [search contract](docs/glossary/search-contract.md), version 1 (draft). One search
